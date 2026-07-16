@@ -1,9 +1,9 @@
 import express from "express";
-import controller from "../controllers/userController";
+import {newUser, login} from "../controllers/userController";
 
 const userRoute = express.Router();
 
-userRoute.post("/new", controller.newUser);
-userRoute.post("/login", controller.login);
+userRoute.post("/new", newUser);
+userRoute.post("/login", login);
 
 export default userRoute;
