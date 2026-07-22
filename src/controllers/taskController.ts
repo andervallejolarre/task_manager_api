@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Request, Response } from "express";
 import { JwtPayload } from "jsonwebtoken";
 import taskModel from "../models/taskModel";
@@ -58,8 +59,12 @@ export const getOne = async (req: Request<taskParams, {}, {}>, res: Response) =>
     const { id } = (req as unknown as CustomRequest).token as JwtPayload;
     const { taskId} = req.params ?? {};
 
-    if (!taskId || taskId === undefined) {
+    if (!taskId) {
         return sendError(res, 400, "TaskId is required");
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(taskId)){
+        return sendError(res, 400, "TaskId is malformed");
     }
 
     try {
@@ -78,11 +83,16 @@ export const getOne = async (req: Request<taskParams, {}, {}>, res: Response) =>
 
 export const updateOne = async (req: Request<taskParams, {}, Partial<authBody>>, res: Response) => {
     const { id } = (req as unknown as CustomRequest).token as JwtPayload;
-    const { taskId} = req.params;
+    const { taskId} = req.params ?? {};
 
     if (!taskId) {
         return sendError(res, 400, "Task ID is required");
     }
+
+        if (!mongoose.Types.ObjectId.isValid(taskId)){
+        return sendError(res, 400, "TaskId is malformed");
+    }
+
     //Check If the update request came without data
     if(!req.body || Object.keys(req.body).length === 0){
         return sendError(res, 400, "There are no changes requested");
@@ -91,7 +101,7 @@ export const updateOne = async (req: Request<taskParams, {}, Partial<authBody>>,
     try {
         const updateTask = await taskModel.findOneAndUpdate(
             {userId:id, _id: taskId},
-            //Only what is inside req.boy will be updated
+            //Only what is inside req.body will be updated
             {$set: req.body},
             {new:true}
         );
@@ -109,10 +119,14 @@ export const updateOne = async (req: Request<taskParams, {}, Partial<authBody>>,
 
 export const deleteOne = async (req: Request<taskParams, {}, {}>, res: Response) => {
     const { id } = (req as unknown as CustomRequest).token as JwtPayload;
-    const { taskId } = req.params;
+    const { taskId } = req.params ?? {};
 
     if (!taskId) {
         return sendError(res, 400, "Task ID is required");
+    }
+
+        if (!mongoose.Types.ObjectId.isValid(taskId)){
+        return sendError(res, 400, "TaskId is malformed");
     }
 
     try {
