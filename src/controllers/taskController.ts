@@ -5,15 +5,7 @@ import taskModel from "../models/taskModel";
 import { CustomRequest } from "../middleware/authMiddleware"
 //types for our body messages
 import { authBody, taskParams } from "../types/task";
-
-//Method for error message handling
-function sendError(res: Response, status: number, message: string) {
-    return res.status(status).send({ ok: false, payload: message });
-}
-//Method for success message handling
-function sendSuccess(res: Response, status: number, payload: unknown, token?: string) {
-    return res.status(status).send({ ok: true, payload, token });
-}
+import { sendError, sendSuccess } from "../utils/responseHelpers";
 
 export const newTask = async (req: Request<{}, {}, authBody>, res: Response) => {
     const { id } = (req as CustomRequest).token as JwtPayload;

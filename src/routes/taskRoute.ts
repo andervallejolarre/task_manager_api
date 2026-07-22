@@ -4,10 +4,10 @@ import {newTask, getAll, getOne, updateOne, deleteOne} from "../controllers/task
 
 const taskRoute = express.Router();
 
-taskRoute.post("/new", auth, newTask);
-taskRoute.get("/all", auth, getAll);
-taskRoute.get("/findOne/:taskId", auth, getOne);
-taskRoute.put("/update/:taskId", auth, updateOne);
-taskRoute.delete("/delete/:taskId", auth, deleteOne);
+taskRoute.post("/", auth, newTask);
+taskRoute.get("/", auth, getAll);
+taskRoute.get("/:taskId", auth, getOne);
+taskRoute.put("/:taskId", auth, updateOne);
+taskRoute.delete("/:taskId", auth, deleteOne);
 
 export default taskRoute;

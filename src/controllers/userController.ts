@@ -5,16 +5,9 @@ import jwt from "jsonwebtoken";
 import UserModel from "../models/UserModel";
 //types for our body messages
 import { RegisterBody, LoginBody } from "../types/user";
+import { sendError, sendSuccess } from "../utils/responseHelpers";
 
-    //Method for error message handling
-    function sendError(res: Response, status: number, message: string) {
-        return res.status(status).send({ ok: false, payload: message });
-    }
-    //Method for success message handling
-    function sendSuccess(res: Response, status: number, payload: unknown, token?: string) {
-        return res.status(status).send({ ok: true, payload, token });
-    }
-    //Method for normalizing email data before reaching DB
+    //Utility function for normalizing email data before reaching DB
     function normalizeEmail(email: string) {
         return email.trim().toLowerCase();
     }
