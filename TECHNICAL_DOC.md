@@ -115,6 +115,7 @@ task-manager-api/
 │   ├── routes/          — endpoint definitions
 │   ├── middleware/      — JWT authentication check
 │   ├── types/           - Types and Interfaces for the entire app
+│   ├── utils/           - Helper functions used by different files
 │   ├── app.ts           — Entry point
 │   └── index.ts         - Server and DB connection
 ├── tests/               — Jest + Supertest test files
@@ -133,11 +134,11 @@ task-manager-api/
 |--------|----------|--------|-------------|
 | POST |  /register | Public | Register a new user |
 | POST |   /login   | Public | Login and receive JWT token |
-| POST |/auth/tasks | Protected | Create a new task |
-| GET  |/auth/tasks | Protected | Get all tasks for logged in user |
-| GET  |/auth/tasks/:id | Protected | Get one tasks for logged in user |
-| PUT  |/auth/tasks/:id | Protected | Update a task |
-| DELETE | /auth/tasks/:id | Protected | Delete a task |
+| POST |   /tasks | Protected | Create a new task |
+| GET  |   /tasks | Protected | Get all tasks for logged in user |
+| GET  |   /tasks/:taskId | Protected | Get one tasks for logged in user |
+| PUT  |   /tasks/:taskId | Protected | Update a task |
+| DELETE | /tasks/:taskId | Protected | Delete a task |
 
 ---
 
@@ -145,7 +146,7 @@ task-manager-api/
 
 ```
 PORT=
-MONGODB_URI=
+MONGODB_URL=
 JWT_SECRET=
 ```
 
@@ -165,6 +166,5 @@ JWT_SECRET=
 - [X] Task model and schema
 - [X] Task controller (CRUD)
 - [X] Tests for auth
-- [ ] Tests for task routes
+- [X] Tests for task routes
 - [ ] README with setup instructions and endpoint documentation
-- [ ] Deploy to Render or Railway
