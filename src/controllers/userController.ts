@@ -36,8 +36,8 @@ import { RegisterBody, LoginBody } from "../types/user";
 
         //Normalizing email
         const normalizedEmail = normalizeEmail(email);
-        if (!validator.isEmail(email)) {
-            return sendError(res, 400, "Email invalid" );
+        if (!validator.isEmail(normalizedEmail)) {
+            return sendError(res, 400, "Invalid email" );
         }
 
         try {

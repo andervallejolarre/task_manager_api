@@ -1,8 +1,13 @@
 import express from "express";
-import middleWare from "../middleware/authMiddleware";
+import {auth} from "../middleware/authMiddleware";
+import {newTask, getAll, getOne, updateOne, deleteOne} from "../controllers/taskController";
 
-const userRoute = express.Router();
+const taskRoute = express.Router();
 
-userRoute.post("/new", middleWare);
+taskRoute.post("/new", auth, newTask);
+taskRoute.get("/all", auth, getAll);
+taskRoute.get("/findOne/:taskId", auth, getOne);
+taskRoute.put("/update/:taskId", auth, updateOne);
+taskRoute.delete("/delete/:taskId", auth, deleteOne);
 
-export default userRoute;
+export default taskRoute;

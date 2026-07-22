@@ -7,6 +7,6 @@ const app = express();
 app.use(express.json());
 
 app.use("/user", userRoute);
-//app.use("/task", taskRoute);
+app.use("/tasks", taskRoute);
 
 export default app;

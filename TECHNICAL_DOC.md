@@ -110,13 +110,15 @@ The API follows REST conventions: resource-based URLs, standard HTTP methods (GE
 ```
 task-manager-api/
 ├── src/
-│   ├── controllers/     — business logic per resource
+│   ├── controllers/     — Business logic per resource
 │   ├── models/          — Mongoose schemas and TypeScript interfaces
 │   ├── routes/          — endpoint definitions
-│   ├── middleware/       — JWT authentication check
-│   ├── tests/           — Jest + Supertest test files
-│   └── index.ts         — entry point, server and DB connection
-├── .env                 — environment variables (not committed)
+│   ├── middleware/      — JWT authentication check
+│   ├── types/           - Types and Interfaces for the entire app
+│   ├── app.ts           — Entry point
+│   └── index.ts         - Server and DB connection
+├── tests/               — Jest + Supertest test files
+├── .env                 — Environment variables (not committed)
 ├── .gitignore
 ├── jest.config.ts
 ├── tsconfig.json
@@ -129,12 +131,13 @@ task-manager-api/
 
 | Method | Endpoint | Access | Description |
 |--------|----------|--------|-------------|
-| POST | /auth/register | Public | Register a new user |
-| POST | /auth/login | Public | Login and receive JWT token |
-| GET | /tasks | Protected | Get all tasks for logged in user |
-| POST | /tasks | Protected | Create a new task |
-| PUT | /tasks/:id | Protected | Update a task |
-| DELETE | /tasks/:id | Protected | Delete a task |
+| POST |  /register | Public | Register a new user |
+| POST |   /login   | Public | Login and receive JWT token |
+| POST |/auth/tasks | Protected | Create a new task |
+| GET  |/auth/tasks | Protected | Get all tasks for logged in user |
+| GET  |/auth/tasks/:id | Protected | Get one tasks for logged in user |
+| PUT  |/auth/tasks/:id | Protected | Update a task |
+| DELETE | /auth/tasks/:id | Protected | Delete a task |
 
 ---
 
@@ -158,9 +161,10 @@ JWT_SECRET=
 
 - [X] User model and schema
 - [X] Auth controller (register + login)
-- [ ] JWT middleware
-- [ ] Task model and schema
-- [ ] Task controller (CRUD)
-- [ ] Tests for auth and task routes
+- [X] JWT middleware
+- [X] Task model and schema
+- [X] Task controller (CRUD)
+- [X] Tests for auth
+- [ ] Tests for task routes
 - [ ] README with setup instructions and endpoint documentation
 - [ ] Deploy to Render or Railway

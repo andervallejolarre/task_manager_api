@@ -1,26 +1,26 @@
-function authMiddleware(req, res, next) {
-  // check token
-  // verify token
-  // attach user
-  // next()
+import dotenv from "dotenv"
+import jwt, { Secret, JwtPayload } from 'jsonwebtoken';
+import { Request, Response, NextFunction } from 'express';
+
+export interface CustomRequest extends Request {
+ token: string | JwtPayload;
 }
 
-/*What auth middleware is
-Auth middleware is a small layer in your Express app that runs before a protected route executes. Its job is to check whether the request is coming from a valid authenticated user.
+//export const JWT_SECRET: Secret = process.env.JWT_SECRET as string;
 
-In your case, that usually means:
+export const auth = async (req: Request, res: Response, next: NextFunction) => {
+  try{
+    const token = req.header('Authorization')?.replace('Bearer ', '');
+    const JWT_SECRET: Secret = process.env.JWT_SECRET as string;
 
-Read the token from the request header
-Verify that the token is valid
-Extract the user information from it
-Attach that user to the request object
-Let the route continue
+    if(!token){
+      throw new Error();
+    }
 
-What the middleware usually does
-A basic middleware might:
-
-reject requests that have no token
-reject expired or invalid tokens
-attach the decoded user to req.user
-allow the request to continue if everything is valid
-*/
+    const decoded = jwt.verify(token, JWT_SECRET);
+    (req as CustomRequest).token = decoded;
+    next();
+  } catch (err) {
+    res.status(401).send({ok: false, payload:'Please authenticate'});
+  }
+};
