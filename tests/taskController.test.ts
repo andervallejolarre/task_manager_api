@@ -179,4 +179,113 @@ describe('Task Controller', () => {
 
         expect(response.status).toBe(404);
     });
+        //Moving On with updating tasks
+    it('PUT /tasks/update successfuly updating a task', async () => {
+        const token = await createAuthToken();
+        await newTask(token);
+        const task = await taskModel.findOne({ task: "Exercise" });
+        const response = await request(app).put(`/tasks/update/${task!._id}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({
+                task: "Trainning Session",
+                description: "1h of heavy wait lifting + 1h of swimming exercises",
+                completed: true,
+            });
+
+        expect(response.status).toBe(200);
+        expect(response.body.ok).toBe(true);
+        expect(response.body.payload).toMatchObject({
+            task: "Trainning Session",
+            description: "1h of heavy wait lifting + 1h of swimming exercises",
+            completed: true,
+        });
+    });
+
+    it('PUT /tasks/update updating request without content', async () => {
+        const token = await createAuthToken();
+        await newTask(token);
+        const task = await taskModel.findOne({ task: "Exercise" });
+        const response = await request(app).put(`/tasks/update/${task!._id}`).set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(400);
+        expect(response.body.ok).toBe(false);
+        expect(response.body.payload).toContain("There are no changes requested");
+    });
+
+    it('PUT /tasks/update updating a task that doesnt exist', async () => {
+        const token = await createAuthToken();
+        await newTask(token);
+        const response = await request(app).put('/tasks/update/6a5a6f6735b1a1aebe0201c0')
+            .set('Authorization', `Bearer ${token}`)
+            .send({
+                task: "Trainning Session",
+                description: "1h of heavy wait lifting + 1h of swimming exercises",
+                completed: true,
+            });
+
+        expect(response.status).toBe(404);
+        expect(response.body.ok).toBe(false);
+        expect(response.body.payload).toContain("This task doesn't exist");
+    });
+
+    //We're almost done, let's test our different delete scenarios
+    it('DELETE /tasks/delete successfuly deleting a task', async () => {
+        const token = await createAuthToken();
+        await newTask(token);
+        const task = await taskModel.findOne({ task: "Exercise" });
+        const response = await request(app).delete(`/tasks/delete/${task!._id}`).set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.ok).toBe(true);
+        expect(response.body.payload).toContain('Task Exercise has been deleted');
+    });
+
+    it('DELETE /tasks/delete trying to delete a non-existing task', async () => {
+        const token = await createAuthToken();
+        await newTask(token);
+        const response = await request(app).delete('/tasks/delete/6a5a6f6735b1a1aebe0201c0').set('Authorization', `Bearer ${token}`);
+
+        expect(response.status).toBe(404);
+        expect(response.body.ok).toBe(false);
+        expect(response.body.payload).toContain("This task doesn't exist");
+    });
+
+    //Finally, let's test our DB's performance
+    it(`POST /tasks/new task's userId matches with _id from user`, async () => {
+        const token = await createAuthToken();
+        await newTask(token);
+        const task = await taskModel.findOne({ task: "Exercise" });
+        const user = await UserModel.findOne({ email: "jac@cob.com" });
+
+        expect(task!.userId.equals(user!._id)).toBe(true);
+    });
+
+    it('PUT /tasks/update successfuly updating the title of a task', async () => {
+        const token = await createAuthToken();
+        await newTask(token);
+        const task = await taskModel.findOne({ task: "Exercise" });
+        const response = await request(app).put(`/tasks/update/${task!._id}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({
+                task: "Trainning Session",
+            });
+
+        expect(response.status).toBe(200);
+        expect(response.body.ok).toBe(true);
+        expect(response.body.payload).toMatchObject({
+            task: "Trainning Session",
+            description: "2h Heavyweight Lifting",
+            completed: false,
+        });
+    });
+
+    it('DELETE /tasks/delete successfuly deleting a task with no trace on DB', async () => {
+        const token = await createAuthToken();
+        await newTask(token);
+        const task = await taskModel.findOne({ task: "Exercise" });
+        await request(app).delete(`/tasks/delete/${task!._id}`).set('Authorization', `Bearer ${token}`);
+        const response = await request(app).get('/tasks/all').set('Authorization', `Bearer ${token}`);
+
+        expect(response.body.payload).toHaveLength(0);
+    });
 });
